@@ -1,0 +1,157 @@
+stages:
+  data:
+    cmd: make data
+    deps:
+      - src/data/download.py
+      - src/data/preprocess.py
+      - src/data/splits.py
+    outs:
+      - data/processed/interactions.parquet
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/test.parquet
+      - data/processed/splits.json
+
+  fingerprints:
+    cmd: PYTHONPATH=. python src/features/fingerprint.py
+    deps:
+      - src/features/fingerprint.py
+      - data/processed/interactions.parquet
+    outs:
+      - data/processed/fingerprints
+
+  graphs:
+    cmd: PYTHONPATH=. python src/features/graph.py
+    deps:
+      - src/features/graph.py
+      - data/processed/interactions.parquet
+    outs:
+      - data/processed/graphs
+
+  embeddings:
+    cmd: PYTHONPATH=. python src/features/embed.py
+    deps:
+      - src/features/embed.py
+      - data/processed/interactions.parquet
+    outs:
+      - data/processed/embeddings
+
+  train_mlp:
+    cmd: PYTHONPATH=. python src/train.py --config configs/mlp.yaml
+    deps:
+      - src/train.py
+      - src/models/mlp.py
+      - configs/mlp.yaml
+      - configs/base.yaml
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/fingerprints
+    outs:
+      - experiments/results/mlp/best.pt
+      - experiments/results/mlp/val_probas.npy
+      - experiments/results/mlp/val_labels.npy
+
+  train_gnn_gcn:
+    cmd: PYTHONPATH=. python src/train.py --config configs/gnn_gcn.yaml
+    deps:
+      - src/train.py
+      - src/models/gnn.py
+      - configs/gnn_gcn.yaml
+      - configs/base.yaml
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/graphs
+    outs:
+      - experiments/results/gnn_gcn/best.pt
+      - experiments/results/gnn_gcn/val_probas.npy
+      - experiments/results/gnn_gcn/val_labels.npy
+
+  train_gnn_gat:
+    cmd: PYTHONPATH=. python src/train.py --config configs/gnn_gat.yaml
+    deps:
+      - src/train.py
+      - src/models/gnn.py
+      - configs/gnn_gat.yaml
+      - configs/base.yaml
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/graphs
+    outs:
+      - experiments/results/gnn_gat/best.pt
+      - experiments/results/gnn_gat/val_probas.npy
+      - experiments/results/gnn_gat/val_labels.npy
+
+  train_bilinear:
+    cmd: PYTHONPATH=. python src/train.py --config configs/bilinear.yaml
+    deps:
+      - src/train.py
+      - src/models/bilinear.py
+      - configs/bilinear.yaml
+      - configs/base.yaml
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+      - data/processed/embeddings
+    outs:
+      - experiments/results/bilinear/best.pt
+      - experiments/results/bilinear/val_probas.npy
+      - experiments/results/bilinear/val_labels.npy
+
+  train_transformer:
+    cmd: PYTHONPATH=. python src/train.py --config configs/transformer.yaml
+    deps:
+      - src/train.py
+      - src/models/transformer.py
+      - configs/transformer.yaml
+      - configs/base.yaml
+      - data/processed/train.parquet
+      - data/processed/val.parquet
+    outs:
+      - experiments/results/transformer/best.pt
+      - experiments/results/transformer/val_probas.npy
+      - experiments/results/transformer/val_labels.npy
+
+  train_ensemble:
+    cmd: PYTHONPATH=. python src/train.py --config configs/ensemble.yaml
+    deps:
+      - src/train.py
+      - src/models/ensemble.py
+      - configs/ensemble.yaml
+      - configs/base.yaml
+      - experiments/results/mlp/val_probas.npy
+      - experiments/results/gnn_gcn/val_probas.npy
+      - experiments/results/bilinear/val_probas.npy
+    outs:
+      - experiments/results/ensemble/best.pt
+      - experiments/results/ensemble/meta_learner.pkl
+
+  eval_all:
+    cmd: bash -c 'for cfg in configs/mlp.yaml configs/gnn_gcn.yaml configs/gnn_gat.yaml configs/bilinear.yaml configs/transformer.yaml configs/ensemble.yaml; do PYTHONPATH=. python src/evaluate.py --config $cfg && PYTHONPATH=. python src/latency.py --config $cfg; done'
+    deps:
+      - src/evaluate.py
+      - src/latency.py
+      - experiments/results/mlp/best.pt
+      - experiments/results/gnn_gcn/best.pt
+      - experiments/results/gnn_gat/best.pt
+      - experiments/results/bilinear/best.pt
+      - experiments/results/transformer/best.pt
+      - experiments/results/ensemble/best.pt
+    outs:
+      - experiments/results/mlp/metrics.json
+      - experiments/results/gnn_gcn/metrics.json
+      - experiments/results/gnn_gat/metrics.json
+      - experiments/results/bilinear/metrics.json
+      - experiments/results/transformer/metrics.json
+      - experiments/results/ensemble/metrics.json
+
+  leaderboard:
+    cmd: PYTHONPATH=. python scripts/summarize.py
+    deps:
+      - scripts/summarize.py
+      - experiments/results/mlp/metrics.json
+      - experiments/results/gnn_gcn/metrics.json
+      - experiments/results/gnn_gat/metrics.json
+      - experiments/results/bilinear/metrics.json
+      - experiments/results/transformer/metrics.json
+      - experiments/results/ensemble/metrics.json
+    outs:
+      - leaderboard.csv

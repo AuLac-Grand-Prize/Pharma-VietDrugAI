@@ -1,0 +1,21 @@
+# PyTorch and PyG must be installed separately due to CUDA-specific index URLs.
+# Run: make env
+# to print the correct installation commands.
+#
+# Step 1 (GPU, CUDA 12.4 compatible with CUDA 13.x drivers):
+#   pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+#   pip install torch-scatter torch-sparse torch-geometric -f https://data.pyg.org/whl/torch-2.6.0+cu124.html
+#
+# Step 2:
+#   pip install -r requirements.txt
+
+rdkit>=2024.03.6
+transformers>=4.40.0
+tokenizers>=0.19.0
+scikit-learn>=1.5.0
+pandas>=2.2.0
+numpy>=1.26.0
+pyarrow>=15.0.0
+pyyaml>=6.0
+dvc>=3.50.0
+tqdm>=4.66.0

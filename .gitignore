@@ -1,0 +1,14 @@
+data/raw/
+data/processed/
+experiments/results/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.pt
+*.pkl
+*.npy
+*.egg-info/
+dist/
+build/
+.pytest_cache/

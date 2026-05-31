@@ -1,0 +1,8 @@
+model_name: gnn_gcn
+model_type: gnn
+gnn_variant: gcn
+gnn_layers: 3
+gnn_hidden: 256
+gnn_out: 256
+mlp_hidden: [512, 256]
+dropout: 0.3
