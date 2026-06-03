@@ -1,0 +1,9 @@
+model_name: gnn_gat
+model_type: gnn
+gnn_variant: gat
+gnn_layers: 3
+gnn_hidden: 256
+gnn_out: 256
+gnn_heads: 4
+mlp_hidden: [512, 256]
+dropout: 0.3

@@ -32,10 +32,13 @@ build/
 data/raw/
 data/processed/
 data/interim/
+experiments/results/
 runs/
 *.ckpt
 *.pt
 *.pth
+*.pkl
+*.npy
 
 # Notebooks
 .ipynb_checkpoints/

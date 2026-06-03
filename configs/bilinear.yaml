@@ -1,0 +1,7 @@
+model_name: bilinear
+model_type: bilinear
+embed_dim: 384
+num_relation_types: 20
+rank: 256
+dropout: 0.2
+chemberta_model: seyonec/ChemBERTa-zinc-base-v1

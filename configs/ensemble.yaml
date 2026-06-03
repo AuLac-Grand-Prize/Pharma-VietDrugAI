@@ -1,0 +1,8 @@
+model_name: ensemble
+model_type: ensemble
+component_model_names:
+  - mlp
+  - gnn_gcn
+  - bilinear
+meta_learner: logistic_regression
+meta_C: 1.0

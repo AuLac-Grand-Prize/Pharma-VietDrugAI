@@ -1,0 +1,6 @@
+model_name: mlp
+model_type: mlp
+hidden_dims: [2048, 1024, 512]
+dropout: 0.3
+fp_radius: 2
+fp_nbits: 2048
