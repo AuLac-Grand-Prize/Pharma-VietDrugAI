@@ -1,31 +1,31 @@
-# VietDrug AI — Engine kiểm tra tương tác thuốc cá nhân hóa
+# VietDrug AI — Personalized drug-interaction engine
 
-> **Engine 1 / 4 của nền tảng PharmLink AI.**
-> Knowledge graph dược phẩm Việt Nam + Graph Neural Network → cảnh báo tương tác thuốc trong < 200 ms.
+> **Engine 1 / 4 of the PharmLink AI platform.**
+> Vietnamese pharmaceutical knowledge graph + Graph Neural Network → drug-interaction alerts in < 200 ms.
 
 ---
 
-## 1. Vấn đề giải quyết
+## 1. Problem it solves
 
-Mỗi năm hàng chục nghìn ca nhập viện tại Việt Nam có nguyên nhân từ tương tác thuốc. Dược sĩ bán lẻ không có thời gian tra cứu thủ công, đặc biệt khi khách mua nhiều loại. Các database quốc tế (DrugBank, OpenFDA) không bao phủ thuốc biệt dược Việt Nam và không tính tới context lâm sàng người Việt.
+Every year, tens of thousands of hospitalizations in Vietnam are caused by drug interactions. Retail pharmacists have no time to look them up manually, especially when a customer buys several products at once. International databases (DrugBank, OpenFDA) do not cover Vietnamese brand drugs and ignore the clinical context of Vietnamese patients.
 
-## 2. Công nghệ lõi
+## 2. Core technology
 
-- **Knowledge Graph dược phẩm Việt Nam** — 2.000+ hoạt chất × 50.000+ cặp tương tác do Hội đồng Khoa học Dược sĩ thẩm định trong 12 tháng.
-- **Graph Neural Network** (PyTorch Geometric) — cá nhân hóa rủi ro theo lịch sử dùng thuốc 90 ngày, bệnh nền, độ tuổi, chức năng gan/thận.
-- **Vector embedding 512 chiều** mỗi thuốc → tra cứu millisecond ngay cả trên tablet giá rẻ.
-- **FastAPI** + **Redis cache** + **Neo4j** lưu graph + **PostgreSQL** lưu metadata.
+- **Vietnamese pharmaceutical Knowledge Graph** — 2,000+ active substances × 50,000+ interaction pairs, validated by a Pharmacist Scientific Council over 12 months.
+- **Graph Neural Network** (PyTorch Geometric) — personalizes risk based on a 90-day medication history, comorbidities, age, and liver/kidney function.
+- **512-dimensional vector embedding** per drug → millisecond lookups even on low-cost tablets.
+- **FastAPI** + **Redis cache** + **Neo4j** (graph store) + **PostgreSQL** (metadata).
 
-## 3. KPIs mục tiêu
+## 3. Target KPIs
 
-| Chỉ số | Mục tiêu |
-|--------|----------|
-| Recall tương tác mức độ nguy hiểm | ≥ 95% |
-| Precision (false positive rate) | ≤ 5% |
+| Metric | Target |
+|--------|--------|
+| Recall on high-severity interactions | ≥ 95% |
+| Precision (false-positive rate) | ≤ 5% |
 | p95 latency / query | ≤ 200 ms |
-| Coverage thuốc Việt Nam | 2.000+ hoạt chất |
+| Vietnamese drug coverage | 2,000+ active substances |
 
-## 4. Cấu trúc thư mục
+## 4. Directory structure
 
 ```
 pharma-vietdrugai/
@@ -48,18 +48,18 @@ pharma-vietdrugai/
 └── data/                 # (gitignored) raw + processed datasets
 ```
 
-### Module chính (working tree)
+### Key modules (working tree)
 - `api/main.py` — FastAPI app + lifespan (init logging, version 0.1.0).
-- `api/routes/{health,interactions,drugs}.py` — endpoint health, check-interactions, drug metadata.
+- `api/routes/{health,interactions,drugs}.py` — health, check-interactions, drug-metadata endpoints.
 - `core/{config,logging}.py` — Settings (env) + structlog.
-- `services/interaction_service.py` — `InteractionService`: query KG + scoring → `InteractionResult`.
-- `graph/knowledge_graph.py` — `KnowledgeGraph`: async Neo4j wrapper (cạnh `INTERACTS_WITH`).
-- `models/gnn.py` — `DrugInteractionGNN` (GraphSAGE 512→256→128, 3 layer).
+- `services/interaction_service.py` — `InteractionService`: queries the KG + scoring → `InteractionResult`.
+- `graph/knowledge_graph.py` — `KnowledgeGraph`: async Neo4j wrapper (`INTERACTS_WITH` edges).
+- `models/gnn.py` — `DrugInteractionGNN` (GraphSAGE 512→256→128, 3 layers).
 
-## 4b. Tech stack & phiên bản
+## 4b. Tech stack & versions
 
-| Lớp | Thành phần | Phiên bản |
-|-----|-----------|-----------|
+| Layer | Component | Version |
+|-------|-----------|---------|
 | Runtime | Python | ≥ 3.11 |
 | API | FastAPI / Uvicorn / Pydantic | ≥ 0.115 / ≥ 0.32 / ≥ 2.9 |
 | ML | PyTorch / PyTorch Geometric | ≥ 2.4 / ≥ 2.6 |
@@ -93,9 +93,9 @@ Response:
       "drug_a": "warfarin",
       "drug_b": "amoxicillin",
       "severity": "moderate",
-      "mechanism": "Tăng INR do giảm vitamin K từ vi khuẩn ruột",
-      "clinical_advice": "Theo dõi INR sau 3 ngày, cân nhắc giảm liều warfarin",
-      "reference": "Hội đồng KH PharmLink — VDB-2024-0123"
+      "mechanism": "Increased INR due to reduced vitamin K from gut bacteria",
+      "clinical_advice": "Monitor INR after 3 days; consider reducing the warfarin dose",
+      "reference": "PharmLink Scientific Council — VDB-2024-0123"
     }
   ],
   "personalized_score": 0.78,
@@ -103,44 +103,44 @@ Response:
 }
 ```
 
-## 6. Khởi chạy
+## 6. Getting started
 
-### Yêu cầu
+### Requirements
 - Python 3.11+
-- Docker (cho Neo4j + PostgreSQL + Redis)
-- (Tùy chọn) GPU NVIDIA cho training
+- Docker (for Neo4j + PostgreSQL + Redis)
+- (Optional) NVIDIA GPU for training
 
 ### Setup
 ```bash
 cp .env.example .env
-make install       # tạo venv + cài deps
+make install       # create venv + install deps
 make services-up   # docker-compose: neo4j + postgres + redis
-make seed          # nạp knowledge graph mẫu 500 thuốc
-make dev           # FastAPI hot-reload tại http://localhost:8001
+make seed          # load a sample knowledge graph of 500 drugs
+make dev           # FastAPI hot-reload at http://localhost:8001
 ```
 
-### Biến môi trường (.env)
+### Environment variables (.env)
 
-| Biến | Mục đích | Mặc định |
-|------|----------|----------|
+| Variable | Purpose | Default |
+|----------|---------|---------|
 | `APP_ENV` / `APP_PORT` / `LOG_LEVEL` | Runtime | development / 8001 / INFO |
-| `POSTGRES_DSN` | Async drug metadata DB | postgresql+asyncpg://pharma:pharma@localhost:5432/vietdrugai |
+| `POSTGRES_DSN` | Async drug-metadata DB | postgresql+asyncpg://pharma:pharma@localhost:5432/vietdrugai |
 | `NEO4J_URI` / `NEO4J_USER` / `NEO4J_PASSWORD` | Knowledge graph | bolt://localhost:7687 / — / — |
-| `REDIS_URL` / `CACHE_TTL_SECONDS` | Cache response | redis://localhost:6379/0 / 300 |
-| `MODEL_CHECKPOINT` | Checkpoint GNN | runs/best.ckpt |
-| `EMBEDDING_DIM` | Chiều embedding | 512 |
+| `REDIS_URL` / `CACHE_TTL_SECONDS` | Response cache | redis://localhost:6379/0 / 300 |
+| `MODEL_CHECKPOINT` | GNN checkpoint | runs/best.ckpt |
+| `EMBEDDING_DIM` | Embedding dimension | 512 |
 | `DEVICE` | torch device | cpu |
-| `INTERNAL_API_TOKEN` | Secret xác thực | — |
-| `HUMAN_REVIEW_CONFIDENCE_THRESHOLD` | Ngưỡng cờ review chuyên gia | 0.85 |
+| `INTERNAL_API_TOKEN` | Auth secret | — |
+| `HUMAN_REVIEW_CONFIDENCE_THRESHOLD` | Expert-review flag threshold | 0.85 |
 
-### Test
+### Tests
 ```bash
-make test          # pytest + coverage (yêu cầu >= 80%)
+make test          # pytest + coverage (requires >= 80%)
 make lint          # ruff + mypy
 make format        # ruff format + fix
 ```
 
-## 7. Training & evaluation (service GNN)
+## 7. Training & evaluation (GNN service)
 
 ```bash
 make seed          # scripts/build_graph.py --source data/raw/seed_500/
@@ -149,43 +149,43 @@ python scripts/train_gnn.py --epochs 50 --batch-size 64 --device cuda
 python scripts/evaluate.py --checkpoint runs/best.ckpt
 ```
 
-Mô hình được retrain định kỳ hàng tháng với dữ liệu thực tế (active learning từ feedback dược sĩ).
+The model is retrained monthly with real-world data (active learning from pharmacist feedback).
 
-## 7b. ML research — DDI prediction (hợp nhất từ nhánh `kaggle`)
+## 7b. ML research — DDI prediction (merged from the `kaggle` branch)
 
-Toàn bộ harness nghiên cứu dự đoán tương tác thuốc-thuốc (DDI) từ cấu trúc phân tử (trước đây ở nhánh `kaggle`) đã được hợp nhất vào `main`. Pipeline config-driven (YAML) + DVC.
+The full research harness for predicting drug-drug interactions (DDI) from molecular structure (previously on the `kaggle` branch) has been merged into `main`. The pipeline is config-driven (YAML) + DVC.
 
-**Danh mục mô hình** (`src/models/`, huấn luyện qua `src/train.py` với focal loss):
+**Model catalog** (`src/models/`, trained via `src/train.py` with focal loss):
 
-| ID | Mô hình | Mô tả |
-|----|---------|-------|
+| ID | Model | Description |
+|----|-------|-------------|
 | M1 | MLP | Morgan fingerprint 2048-bit → MLP 2048→1024→512→1 |
-| M2/M3 | GNN-GCN / GNN-GAT | Molecular graph (node 5-dim, edge 4-dim) → DrugGNNEncoder (3 layer, 256 hidden) |
-| M4 | Bilinear | RESCAL phân rã: `emb_a^T · U_r · emb_b` |
+| M2/M3 | GNN-GCN / GNN-GAT | Molecular graph (node 5-dim, edge 4-dim) → DrugGNNEncoder (3 layers, 256 hidden) |
+| M4 | Bilinear | RESCAL factorization: `emb_a^T · U_r · emb_b` |
 | M5 | Transformer | ChemBERTa encoder + cross-attention drug A↔B |
-| M6 | Ensemble | Stacking với meta-learner logistic regression trên OOF |
+| M6 | Ensemble | Stacking with a logistic-regression meta-learner over OOF predictions |
 
 **Feature engineering** (`src/features/`):
 - `embed.py` — ChemBERTa-zinc-base-v1: SMILES → [CLS] 384-dim.
 - `fingerprint.py` — Morgan (2048-bit, radius=2) + MACCS (167-bit).
-- `graph.py` — RDKit SMILES → PyG `Data` (node: atomic_num/degree/charge/aromatic/H, edge: bond type one-hot).
+- `graph.py` — RDKit SMILES → PyG `Data` (node: atomic_num/degree/charge/aromatic/H, edge: bond-type one-hot).
 
-**Đánh giá & latency**:
+**Evaluation & latency**:
 ```bash
 python src/train.py --config configs/gnn_gat.yaml
 python src/evaluate.py     # High-Severity Recall/Precision, FNR, PR-AUC → metrics.json
 python src/latency.py      # P95 latency (warmup 50, timed 500, batch=1)
 ```
-Pipeline DVC (`dvc.yaml`): download → preprocess → features → train → evaluate → latency. Output `best.ckpt` nạp vào inference qua `MODEL_CHECKPOINT`.
+DVC pipeline (`dvc.yaml`): download → preprocess → features → train → evaluate → latency. The output `best.ckpt` is loaded for inference via `MODEL_CHECKPOINT`.
 
-## 8. Bản quyền & thẩm định
+## 8. License & validation
 
-- Knowledge graph là **tài sản trí tuệ độc quyền** của PharmLink AI.
-- Mọi rule lâm sàng đều có chữ ký của ít nhất một thành viên Hội đồng Khoa học Dược sĩ.
-- Disclaimer: AI hỗ trợ ra quyết định, không thay thế phán đoán dược sĩ — mọi response có cờ `human_review_required` khi confidence < 0.85.
+- The knowledge graph is **proprietary intellectual property** of PharmLink AI.
+- Every clinical rule is signed off by at least one member of the Pharmacist Scientific Council.
+- Disclaimer: the AI supports decision-making and does not replace a pharmacist's judgment — every response carries a `human_review_required` flag when confidence < 0.85.
 
 ## 9. Roadmap
 
-- **v0.1** (MVP): 500 thuốc, GNN baseline, recall 90%.
-- **v0.2**: 2.000 thuốc, personalization layer, recall 95%.
-- **v1.0**: API as a Service mở cho bệnh viện và startup khác.
+- **v0.1** (MVP): 500 drugs, GNN baseline, 90% recall.
+- **v0.2**: 2,000 drugs, personalization layer, 95% recall.
+- **v1.0**: API-as-a-Service open to hospitals and other startups.
