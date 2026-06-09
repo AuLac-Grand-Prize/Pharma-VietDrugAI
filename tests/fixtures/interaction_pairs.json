@@ -1,0 +1,189 @@
+{
+  "_meta": {
+    "description": "Labelled VN-relevant drug-drug interaction fixture set for offline recall testing. Severities are the ground-truth labels. 'renal' marks renally-cleared interactions used for eGFR-monotonicity testing. Edges are served via the mocked KnowledgeGraph (no live Neo4j).",
+    "severity_levels": ["low", "moderate", "high", "contraindicated"],
+    "high_severity_set": ["high", "contraindicated"]
+  },
+  "pairs": [
+    {
+      "drug_a": "warfarin",
+      "drug_b": "aspirin",
+      "severity": "high",
+      "mechanism": "Additive anticoagulant/antiplatelet effect increases bleeding risk",
+      "advice": "Avoid combination; if unavoidable monitor INR and signs of bleeding",
+      "reference": "BNF; Vietnam National Drug Formulary",
+      "renal": false
+    },
+    {
+      "drug_a": "warfarin",
+      "drug_b": "miconazole",
+      "severity": "contraindicated",
+      "mechanism": "CYP2C9 inhibition markedly potentiates warfarin anticoagulation",
+      "advice": "Contraindicated; severe bleeding/haemorrhage reported",
+      "reference": "BNF; SmPC",
+      "renal": false
+    },
+    {
+      "drug_a": "clarithromycin",
+      "drug_b": "simvastatin",
+      "severity": "contraindicated",
+      "mechanism": "CYP3A4 inhibition raises statin exposure causing rhabdomyolysis",
+      "advice": "Contraindicated; suspend statin during macrolide course",
+      "reference": "BNF; FDA label",
+      "renal": false
+    },
+    {
+      "drug_a": "methotrexate",
+      "drug_b": "trimethoprim",
+      "severity": "contraindicated",
+      "mechanism": "Additive antifolate effect; reduced renal clearance raises methotrexate toxicity",
+      "advice": "Contraindicated; risk of severe myelosuppression, worse in renal impairment",
+      "reference": "BNF; Vietnam National Drug Formulary",
+      "renal": true
+    },
+    {
+      "drug_a": "spironolactone",
+      "drug_b": "potassium chloride",
+      "severity": "high",
+      "mechanism": "Additive hyperkalaemia; potassium retention via reduced renal excretion",
+      "advice": "Monitor serum potassium and creatinine/eGFR closely; avoid in renal impairment",
+      "reference": "BNF; KDIGO",
+      "renal": true
+    },
+    {
+      "drug_a": "enalapril",
+      "drug_b": "potassium chloride",
+      "severity": "high",
+      "mechanism": "ACE inhibitor reduces renal potassium excretion; additive hyperkalaemia",
+      "advice": "Monitor potassium and eGFR; caution with declining renal function",
+      "reference": "BNF",
+      "renal": true
+    },
+    {
+      "drug_a": "digoxin",
+      "drug_b": "amiodarone",
+      "severity": "high",
+      "mechanism": "Amiodarone raises digoxin levels (P-gp inhibition); reduced renal clearance compounds toxicity",
+      "advice": "Halve digoxin dose and monitor levels; adjust for renal function",
+      "reference": "BNF; Vietnam National Drug Formulary",
+      "renal": true
+    },
+    {
+      "drug_a": "gentamicin",
+      "drug_b": "furosemide",
+      "severity": "high",
+      "mechanism": "Additive nephrotoxicity and ototoxicity; impaired renal clearance",
+      "advice": "Avoid concurrent use; monitor renal function (eGFR) and drug levels",
+      "reference": "BNF",
+      "renal": true
+    },
+    {
+      "drug_a": "sildenafil",
+      "drug_b": "isosorbide mononitrate",
+      "severity": "contraindicated",
+      "mechanism": "Additive vasodilation causing profound hypotension",
+      "advice": "Contraindicated; nitrates with PDE5 inhibitors are prohibited",
+      "reference": "BNF; FDA label",
+      "renal": false
+    },
+    {
+      "drug_a": "tramadol",
+      "drug_b": "fluoxetine",
+      "severity": "high",
+      "mechanism": "Serotonergic synergy increases serotonin syndrome and seizure risk",
+      "advice": "Avoid; monitor for serotonin syndrome if combined",
+      "reference": "BNF",
+      "renal": false
+    },
+    {
+      "drug_a": "ciprofloxacin",
+      "drug_b": "tizanidine",
+      "severity": "contraindicated",
+      "mechanism": "CYP1A2 inhibition greatly increases tizanidine exposure (hypotension, sedation)",
+      "advice": "Contraindicated combination",
+      "reference": "SmPC; FDA label",
+      "renal": false
+    },
+    {
+      "drug_a": "metronidazole",
+      "drug_b": "ethanol",
+      "severity": "high",
+      "mechanism": "Disulfiram-like reaction (acetaldehyde accumulation)",
+      "advice": "Avoid alcohol during and 48h after metronidazole",
+      "reference": "BNF; Vietnam National Drug Formulary",
+      "renal": false
+    },
+    {
+      "drug_a": "lisinopril",
+      "drug_b": "spironolactone",
+      "severity": "high",
+      "mechanism": "Dual renin-angiotensin/aldosterone blockade; additive hyperkalaemia via renal retention",
+      "advice": "Monitor potassium and eGFR; risk amplified in chronic kidney disease",
+      "reference": "BNF; KDIGO",
+      "renal": true
+    },
+    {
+      "drug_a": "allopurinol",
+      "drug_b": "azathioprine",
+      "severity": "contraindicated",
+      "mechanism": "Xanthine oxidase inhibition causes azathioprine accumulation and myelotoxicity",
+      "advice": "Contraindicated unless azathioprine dose reduced to 25 percent with monitoring",
+      "reference": "BNF",
+      "renal": false
+    },
+    {
+      "drug_a": "verapamil",
+      "drug_b": "dabigatran",
+      "severity": "high",
+      "mechanism": "P-gp inhibition increases dabigatran exposure and bleeding; renal clearance dependent",
+      "advice": "Reduce dabigatran dose; avoid in significant renal impairment (monitor eGFR)",
+      "reference": "SmPC",
+      "renal": true
+    },
+    {
+      "drug_a": "paracetamol",
+      "drug_b": "metoclopramide",
+      "severity": "low",
+      "mechanism": "Metoclopramide accelerates paracetamol absorption (faster onset)",
+      "advice": "No action usually required",
+      "reference": "BNF",
+      "renal": false
+    },
+    {
+      "drug_a": "amlodipine",
+      "drug_b": "simvastatin",
+      "severity": "moderate",
+      "mechanism": "Amlodipine modestly raises simvastatin levels (myopathy risk)",
+      "advice": "Limit simvastatin to 20 mg daily",
+      "reference": "BNF; FDA label",
+      "renal": false
+    },
+    {
+      "drug_a": "omeprazole",
+      "drug_b": "clopidogrel",
+      "severity": "moderate",
+      "mechanism": "CYP2C19 inhibition may reduce clopidogrel activation",
+      "advice": "Prefer pantoprazole; consider separating doses",
+      "reference": "BNF; FDA label",
+      "renal": false
+    },
+    {
+      "drug_a": "metformin",
+      "drug_b": "vitamin b12",
+      "severity": "low",
+      "mechanism": "Long-term metformin may lower B12 absorption",
+      "advice": "Periodic B12 monitoring on long-term therapy",
+      "reference": "BNF",
+      "renal": false
+    },
+    {
+      "drug_a": "ibuprofen",
+      "drug_b": "caffeine",
+      "severity": "low",
+      "mechanism": "No clinically significant interaction",
+      "advice": "No action required",
+      "reference": "BNF",
+      "renal": false
+    }
+  ]
+}
