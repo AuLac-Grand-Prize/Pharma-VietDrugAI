@@ -106,12 +106,29 @@ def get_interaction_service() -> InteractionService:  # pragma: no cover - overr
     return _build_service()
 
 
+_VALID_SEVERITIES = frozenset({"low", "moderate", "high", "contraindicated"})
+
+
+def _coerce_severity(raw: object) -> Literal["low", "moderate", "high", "contraindicated"]:
+    """Coerce a raw KG severity to a valid ``Interaction.severity`` literal.
+
+    A Neo4j edge may carry the ``severity`` key with value ``None`` (or any
+    non-lowercase/whitespace-padded string), which would otherwise fail the
+    ``Literal[...]`` DTO and surface as an HTTP 500. Normalise casing/whitespace
+    and fall back to ``"low"`` for missing/None/unrecognised values.
+    """
+    value = str(raw or "low").strip().lower()
+    if value not in _VALID_SEVERITIES:
+        return "low"
+    return value  # type: ignore[return-value]
+
+
 def _map_interaction(edge: dict[str, object]) -> Interaction:
     """Map a raw KG edge dict onto the public ``Interaction`` DTO."""
     return Interaction(
         drug_a=str(edge.get("drug_a", "")),
         drug_b=str(edge.get("drug_b", "")),
-        severity=edge.get("severity", "low"),  # type: ignore[arg-type]
+        severity=_coerce_severity(edge.get("severity")),
         mechanism=str(edge.get("mechanism", "")),
         clinical_advice=str(edge.get("advice", edge.get("clinical_advice", ""))),
         reference=str(edge.get("reference", "")),

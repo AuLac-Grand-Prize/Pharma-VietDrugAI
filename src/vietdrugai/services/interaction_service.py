@@ -66,7 +66,11 @@ class InteractionService:
     def _classify_risk(pairs: list[dict[str, Any]]) -> str:
         if not pairs:
             return "none"
-        severities = {p.get("severity", "low") for p in pairs}
+        # Normalise severity casing/whitespace and coerce missing/None to "low"
+        # BEFORE the precedence check. A graph storing "HIGH"/"Contraindicated"
+        # (any non-lowercase form) must NOT silently downgrade to "low" — that
+        # would be a missed high-severity interaction (P0 safety false-negative).
+        severities = {str(p.get("severity") or "low").strip().lower() for p in pairs}
         if "contraindicated" in severities or "high" in severities:
             return "high"
         if "moderate" in severities:

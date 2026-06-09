@@ -45,6 +45,42 @@ def test_classify_risk_defaults_missing_severity_to_low() -> None:
     assert InteractionService._classify_risk([{}]) == "low"
 
 
+# --- Severity casing must NOT downgrade a high-severity interaction (P0 safety) -
+@pytest.mark.parametrize(
+    ("pairs", "expected"),
+    [
+        (_sev("HIGH"), "high"),
+        (_sev("High"), "high"),
+        (_sev("Contraindicated"), "high"),
+        (_sev("CONTRAINDICATED"), "high"),
+        (_sev("Moderate"), "moderate"),
+        (_sev("MODERATE"), "moderate"),
+        (_sev("LOW"), "low"),
+        (_sev(" High "), "high"),  # whitespace-padded
+        (_sev("low", "HIGH"), "high"),  # mixed case in a set, high must win
+        (_sev("LOW", "Moderate"), "moderate"),
+    ],
+)
+def test_classify_risk_is_case_insensitive(
+    pairs: list[dict[str, Any]], expected: str
+) -> None:
+    assert InteractionService._classify_risk(pairs) == expected
+
+
+def test_classify_risk_uppercase_high_not_downgraded() -> None:
+    # Regression: a graph storing "HIGH" must not silently become risk_level="low".
+    assert InteractionService._classify_risk([{"severity": "HIGH"}]) == "high"
+
+
+def test_classify_risk_mixedcase_contraindicated_not_downgraded() -> None:
+    assert InteractionService._classify_risk([{"severity": "Contraindicated"}]) == "high"
+
+
+def test_classify_risk_none_severity_coerced_to_low() -> None:
+    # A present-but-None severity must coerce to "low", not raise.
+    assert InteractionService._classify_risk([{"severity": None}]) == "low"
+
+
 # --- R2: needs_human_review boundary ------------------------------------------
 def _service() -> InteractionService:
     return InteractionService(kg=AsyncMock())
